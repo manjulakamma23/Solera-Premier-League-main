@@ -1,0 +1,6 @@
+@Solera_Premier_League_HostAddress = http://localhost:5290
+
+GET {{Solera_Premier_League_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
