@@ -27,12 +27,12 @@ namespace Solera_Premier_League.Models
         //[Required]
         //public int TeamHeadId { get; set; }
         [ForeignKey("TeamHeadId")]
-        public int TeamHeadId { get; set; }
+        public int? TeamHeadId { get; set; }
         [Required]
-        public int TournamentId { get; set; }
+        public int? TournamentId { get; set; }
 
         [ForeignKey("TournamentId")]
-        public Tournament Tournament { get; set; }
+        public Tournament? Tournament { get; set; }
 
         
         //public User TeamHead { get; set; }

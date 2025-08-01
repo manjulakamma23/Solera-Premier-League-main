@@ -42,14 +42,12 @@ public class TeamService : ITeamService
     //{
 
     //}
-
     public async Task<Team> CreateAsync(TeamDTO dto)
     {
         var teamHead = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.TeamHeadId && u.Role == "TeamHead");
         if (teamHead == null)
             throw new Exception("Invalid TeamHeadId or user is not a TeamHead");
 
-        // Create Team entity
         var team = new Team
         {
             TeamName = dto.TeamName,
@@ -61,59 +59,100 @@ public class TeamService : ITeamService
             TournamentId = dto.TournamentId,
             Players = new List<Player>()
         };
+
         if (dto.PlayerIds != null && dto.PlayerIds.Any())
         {
-            //var players = await _context.Players.Select<Player, PlayerDTO>(p => new PlayerDTO
-            //{
-            //    Id = p.Id,
-            //    City = p.City,
-            //    Email = p.Email,
-            //    Name = p.Name,
-            //    Role = p.Role,
-            //    TeamId = p.TeamId == 1 ? p.TeamId : null
-            //}).Where(p => dto.PlayerIds.Contains(p.Id)).ToListAsync();
-            ////foreach (var playerId in dto.PlayerIds)
-            ////{
-            ////    var player = await _context.Players.FindAsync(playerId);
-            ////    if (player != null)
+            var freePlayers = await _context.Players
+                .Where(p => dto.PlayerIds.Contains(p.Id) && p.TeamId == null) // only unassigned
+                .ToListAsync();
 
-
-            foreach (var playerId in dto.PlayerIds)
+            foreach (var player in freePlayers)
             {
-                PlayerDTO playerDtos = await _playerService.GetByIdAsync(playerId);
-                List<Player> k  =await  _context.Players.Where(p=>p.TeamId==null).ToListAsync();
-                //Player playerInstance = _context.Players.Find(p.Id); // FirstOrDefault(player => player.Id == p.Id);
-                //Player playerInstance = new Player
-                //{
-                //    Id = p.Id,
-                //    City = p.City,
-                //    Email = p.Email,
-
-
-                //};
-
-
-
-                foreach(var player in k)
-                {
-                    if (k != null && k.Any(playerItem=>playerItem.Id==playerId))
-                    {
-                        team.Players.Add(player);
-
-                    } 
-
-                } // assign team to player
-                
-
+                player.TeamId = team.Id;      // associate player to team
+                team.Players.Add(player);     // also add to team.Players list
             }
         }
 
         _context.Teams.Add(team);
-
         await _context.SaveChangesAsync();
-        Console.WriteLine("Saved successfully");
-        return team;
+
+        return await _context.Teams
+            .Include(t => t.Players) // include players in response
+            .FirstOrDefaultAsync(t => t.Id == team.Id);
     }
+
+
+    /* public async Task<Team> CreateAsync(TeamDTO dto)
+     {
+         var teamHead = await _context.Users.FirstOrDefaultAsync(u => u.Id == dto.TeamHeadId && u.Role == "TeamHead");
+         if (teamHead == null)
+             throw new Exception("Invalid TeamHeadId or user is not a TeamHead");
+
+         // Create Team entity
+         var team = new Team
+         {
+             TeamName = dto.TeamName,
+             City = dto.City,
+             LogoUrl = dto.LogoUrl,
+             CaptainName = dto.CaptainName,
+             PhoneNumber = dto.PhoneNumber,
+             TeamHeadId = dto.TeamHeadId,
+             TournamentId = dto.TournamentId,
+             Players = new List<Player>()
+         };
+         if (dto.PlayerIds != null && dto.PlayerIds.Any())
+         {
+             //var players = await _context.Players.Select<Player, PlayerDTO>(p => new PlayerDTO
+             //{
+             //    Id = p.Id,
+             //    City = p.City,
+             //    Email = p.Email,
+             //    Name = p.Name,
+             //    Role = p.Role,
+             //    TeamId = p.TeamId == 1 ? p.TeamId : null
+             //}).Where(p => dto.PlayerIds.Contains(p.Id)).ToListAsync();
+             ////foreach (var playerId in dto.PlayerIds)
+             ////{
+             ////    var player = await _context.Players.FindAsync(playerId);
+             ////    if (player != null)
+
+
+             foreach (var playerId in dto.PlayerIds)
+             {
+                 PlayerDTO playerDtos = await _playerService.GetByIdAsync(playerId);
+                 List<Player> k  =await  _context.Players.Where(p=>p.TeamId==null).ToListAsync();
+                 //Player playerInstance = _context.Players.Find(p.Id); // FirstOrDefault(player => player.Id == p.Id);
+                 //Player playerInstance = new Player
+                 //{
+                 //    Id = p.Id,
+                 //    City = p.City,
+                 //    Email = p.Email,
+
+
+                 //};
+
+
+
+                 foreach(var player in k)
+                 {
+                     if (k != null && k.Any(playerItem=>playerItem.Id==playerId))
+                     {
+                         team.Players.Add(player);
+
+                     } 
+
+                 } // assign team to player
+
+
+             }
+         }
+
+         _context.Teams.Add(team);
+
+         await _context.SaveChangesAsync();
+         Console.WriteLine("Saved successfully");
+         return team;
+     } */
     public async Task<Team> UpdateAsync(int id, Team UpdatedTeam)
     {
         var existing = await _context.Teams.FindAsync(id);

@@ -114,7 +114,7 @@ namespace Solera_Premier_League.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("TeamHeadId")
+                    b.Property<int?>("TeamHeadId")
                         .HasColumnType("int");
 
                     b.Property<string>("TeamName")
@@ -127,7 +127,8 @@ namespace Solera_Premier_League.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TeamHeadId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[TeamHeadId] IS NOT NULL");
 
                     b.HasIndex("TeamName")
                         .IsUnique();

@@ -22,10 +22,10 @@ namespace Solera_Premier_League.DTOs
         public string PhoneNumber { get; set; }
 
         [Required]
-        public int TeamHeadId { get; set; }
+        public int? TeamHeadId { get; set; }
 
         [Required]
-        public int TournamentId { get; set; }
+        public int? TournamentId { get; set; }
 
       
         public List<int>? PlayerIds { get; set; }

@@ -141,6 +141,13 @@ public class TeamController : ControllerBase
         List<Player> players = new();
         if (dto.PlayerIds != null && dto.PlayerIds.Any())
         {
+            //Temprory
+            var allPlayers = await _context.Players.ToListAsync();
+            foreach (var p in allPlayers)
+                Console.WriteLine($"Player Id={p.Id}, TeamId={(p.TeamId.HasValue ? p.TeamId.Value.ToString() : "NULL")}");
+
+            // Also log team head and tournament for updates
+
             players = await _context.Players
                 .Where(p => dto.PlayerIds.Contains(p.Id))
                 .ToListAsync();
